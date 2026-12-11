@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astrascape | Space Facts Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#080e22; --navy:#0f1a3a; --plum:#241943; --line:rgba(233,228,216,.14);
+  --gold:#d6a84f; --teal:#3fb8af; --rose:#c9566f; --cream:#ece7da; --muted:#9ba8c9;
+  --serif:'Playfair Display',Georgia,serif; --sans:'DM Sans',Arial,sans-serif; --mono:'Space Grotesk',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--ink);color:var(--cream);line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+section{padding:6rem 0}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.12}
+h2{font-size:clamp(2rem,4.2vw,3.2rem);margin-bottom:1rem}
+.tag{display:inline-flex;gap:.5rem;align-items:center;font-family:var(--mono);color:var(--gold);font-size:.95rem;margin-bottom:1rem}
+.tag::before{content:"✦";animation:spin 6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lead{color:var(--muted);max-width:56ch}
+.btn{display:inline-block;font-family:var(--mono);font-weight:500;padding:.9rem 1.8rem;border-radius:999px;border:1.5px solid var(--gold);cursor:pointer;
+  background:var(--gold);color:var(--ink);transition:transform .3s,background .3s,color .3s,box-shadow .3s}
+.btn:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(214,168,79,.28)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;padding:1rem 0;transition:background .4s,padding .4s,box-shadow .4s}
+nav.solid{background:rgba(8,14,34,.88);backdrop-filter:blur(12px);padding:.6rem 0;box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--serif);font-size:1.6rem;display:flex;align-items:center;gap:.5rem}
+.logo b{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f5d98f,var(--gold));box-shadow:0 0 0 4px rgba(214,168,79,.2);animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 9px rgba(214,168,79,.05)}}
+.links{display:flex;gap:2rem;font-size:.95rem}
+.links a{position:relative;padding:.3rem 0;color:var(--muted);transition:color .3s}
+.links a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--gold);transition:width .35s}
+.links a:hover{color:var(--cream)}.links a:hover::after{width:100%}
+.burger{display:none;background:none;border:0;color:var(--cream);font-size:1.8rem;cursor:pointer}
+
+/* hero */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;padding:8rem 0 4rem;
+  background:radial-gradient(ellipse at 80% 30%,var(--plum),transparent 60%),radial-gradient(ellipse at 10% 90%,#10264f,transparent 55%),var(--ink)}
+#stars span{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d) ease-in-out infinite;animation-delay:var(--l)}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:.9}}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;position:relative;z-index:1}
+.hero h1{font-size:clamp(2.8rem,7vw,5.6rem)}
+.hero h1 span{display:block;overflow:hidden}
+.hero h1 span i{display:block;font-style:normal;transform:translateY(110%);animation:rise 1s cubic-bezier(.2,.9,.2,1) forwards}
+.hero h1 span:nth-child(2) i{animation-delay:.18s;color:var(--gold);font-style:italic}
+.hero h1 span:nth-child(3) i{animation-delay:.36s}
+@keyframes rise{to{transform:none}}
+.hero p{margin:1.6rem 0 2rem;color:var(--muted);max-width:46ch;opacity:0;animation:fade 1s .7s forwards}
+.hero .cta{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:fade 1s .9s forwards}
+@keyframes fade{to{opacity:1}}
+.sys{position:relative;width:min(470px,88vw);aspect-ratio:1;margin:auto}
+.sun{position:absolute;inset:39%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0b8,var(--gold) 55%,#b9772b);box-shadow:0 0 70px 16px rgba(214,168,79,.4);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.1);box-shadow:0 0 100px 26px rgba(214,168,79,.3)}}
+.ring{position:absolute;border-radius:50%;border:1px solid var(--line);animation:spin var(--t) linear infinite}
+.ring i{position:absolute;top:0;left:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:var(--c);box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),0 0 18px var(--c)}
+.r1{inset:30%;--t:8s;--s:14px;--c:#c9a98a}.r2{inset:21%;--t:14s;--s:20px;--c:var(--teal)}
+.r3{inset:11%;--t:22s;--s:18px;--c:var(--rose)}.r4{inset:0;--t:34s;--s:30px;--c:#d9a56a}
+.scroll{position:absolute;bottom:1.8rem;left:50%;width:2px;height:46px;background:linear-gradient(var(--gold),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* about */
+.about{background:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.poster{aspect-ratio:4/5;border-radius:26px;position:relative;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(circle at 70% 25%,#f3d58d 0 6%,transparent 7%),radial-gradient(circle at 30% 70%,#2b4a8f,transparent 55%),linear-gradient(160deg,var(--plum),var(--ink))}
+.poster::before{content:"";position:absolute;width:170%;aspect-ratio:1;left:-35%;top:62%;border-radius:50%;background:radial-gradient(circle at 50% 0,#3fb8af,#14507a 40%,#0a1a3f 70%);box-shadow:0 -10px 60px rgba(63,184,175,.5);animation:rock 14s ease-in-out infinite alternate}
+@keyframes rock{to{transform:translateY(-4%) rotate(3deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0}
+.stat{border-top:1px solid var(--gold);padding-top:1rem}
+.stat b{font-family:var(--serif);font-size:2.6rem;font-weight:500;display:block;line-height:1}
+.stat span{color:var(--muted);font-size:.9rem}
+
+/* why */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.4rem;margin-top:3rem}
+.why{padding:2rem;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);transition:transform .4s,border-color .4s,background .4s}
+.why:hover{transform:translateY(-10px);border-color:var(--gold);background:linear-gradient(180deg,rgba(214,168,79,.1),transparent)}
+.why em{font-style:normal;font-size:2rem;display:block;margin-bottom:1rem;transition:transform .5s}
+.why:hover em{transform:rotate(360deg) scale(1.2)}
+.why h3{font-size:1.3rem;margin-bottom:.5rem}.why p{color:var(--muted);font-size:.95rem}
+
+/* planets */
+.planets{background:linear-gradient(180deg,var(--navy),var(--ink))}
+.explorer{display:grid;grid-template-columns:260px 1fr;gap:2.5rem;margin-top:3rem}
+.tabs{display:flex;flex-direction:column;gap:.5rem}
+.tab{display:flex;align-items:center;gap:.9rem;text-align:left;font:500 1.05rem var(--sans);color:var(--muted);background:none;border:1px solid transparent;border-radius:14px;padding:.8rem 1rem;cursor:pointer;transition:all .35s}
+.tab i{width:16px;height:16px;border-radius:50%;background:var(--g);flex:none}
+.tab:hover{color:var(--cream);transform:translateX(6px)}
+.tab.on{color:var(--cream);background:rgba(214,168,79,.1);border-color:var(--gold);transform:translateX(10px)}
+.panel{display:grid;grid-template-columns:230px 1fr;gap:2.5rem;border:1px solid var(--line);border-radius:28px;padding:2.4rem;background:rgba(255,255,255,.03);align-items:start}
+.panel.swap{animation:swap .7s cubic-bezier(.2,.9,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+.orb{width:210px;height:210px;border-radius:50%;background:var(--g);box-shadow:inset -34px -24px 50px rgba(0,0,0,.55),0 0 60px var(--glow);animation:float 6s ease-in-out infinite;position:relative;margin:auto}
+@keyframes float{50%{transform:translateY(-14px)}}
+.orb.ringed::after{content:"";position:absolute;left:-45px;right:-45px;top:41%;height:46px;border:6px solid rgba(236,214,150,.8);border-radius:50%;transform:rotate(-16deg);box-shadow:0 0 0 5px rgba(236,214,150,.25)}
+.panel small{font-family:var(--mono);color:var(--teal)}
+.panel h3{font-size:2.3rem;margin:.2rem 0 .8rem}
+.panel p{color:var(--muted)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1.5rem 0}
+.sg div{padding:.8rem 1rem;border-radius:14px;background:rgba(255,255,255,.05);border-left:3px solid var(--gold)}
+.sg span{display:block;font-size:.8rem;color:var(--muted)}.sg b{font-family:var(--mono);font-weight:500;font-size:.98rem}
+.checks{list-style:none;display:grid;gap:.5rem}
+.checks li{display:flex;gap:.7rem;color:var(--cream);font-size:.95rem}
+.checks li::before{content:"✓";color:var(--ink);background:var(--teal);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;flex:none;margin-top:3px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.4rem;margin-top:3rem;counter-reset:s}
+.step{position:relative;padding:2rem;border-radius:22px;background:var(--navy);border:1px solid var(--line);overflow:hidden;transition:transform .4s}
+.step::after{counter-increment:s;content:"0" counter(s);position:absolute;right:1rem;top:-.4rem;font-family:var(--serif);font-size:5.5rem;color:rgba(214,168,79,.1);transition:color .4s,transform .5s}
+.step:hover{transform:translateY(-8px)}.step:hover::after{color:rgba(214,168,79,.35);transform:scale(1.1)}
+.step h3{font-size:1.5rem;margin-bottom:.6rem}.step p{color:var(--muted);font-size:.95rem;margin-bottom:1rem}
+
+/* missions */
+.missions{background:var(--navy)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.6rem;margin-top:3rem}
+.mission{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--ink);transition:transform .45s,box-shadow .45s}
+.mission:hover{transform:translateY(-10px);box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.mimg{height:190px;background:var(--g);position:relative;overflow:hidden}
+.mimg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x) 40%,rgba(255,255,255,.55),transparent 18%);transition:transform .8s}
+.mission:hover .mimg::after{transform:scale(1.6) translateX(10%)}
+.mbody{padding:1.6rem}
+.pills{display:flex;gap:.5rem;margin-bottom:.8rem}
+.pills span{font-family:var(--mono);font-size:.78rem;padding:.2rem .8rem;border-radius:99px;border:1px solid var(--line);color:var(--teal)}
+.mbody h3{font-size:1.4rem}.mbody small{color:var(--muted);display:block;margin:.2rem 0 .7rem}.mbody p{color:var(--muted);font-size:.95rem}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:3rem}
+.tile{aspect-ratio:1;border-radius:22px;position:relative;overflow:hidden;background:var(--g);cursor:pointer;border:1px solid var(--line)}
+.tile:nth-child(1),.tile:nth-child(6){grid-row:span 1}
+.tile::before{content:"";position:absolute;inset:0;background:inherit;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.tile:hover::before{transform:scale(1.25) rotate(4deg)}
+.cap{position:absolute;inset:auto 0 0 0;padding:1.2rem;background:linear-gradient(transparent,rgba(8,14,34,.95));transform:translateY(62%);transition:transform .5s}
+.tile:hover .cap{transform:none}
+.cap b{font-family:var(--serif);font-size:1.25rem;font-weight:500;display:block}.cap span{font-size:.88rem;color:var(--muted)}
+
+/* myths */
+.myths{background:var(--navy)}
+.mf{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.4rem;margin-top:3rem}
+.flip{perspective:1000px;height:250px;cursor:pointer}
+.fi{position:relative;height:100%;transition:transform .9s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip:hover .fi,.flip.on .fi{transform:rotateY(180deg)}
+.ff{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:1.8rem;display:flex;flex-direction:column;justify-content:center}
+.fr{background:var(--ink);border:1px solid var(--rose)}
+.fb{background:linear-gradient(145deg,#12423f,#0c2b3d);border:1px solid var(--teal);transform:rotateY(180deg)}
+.ff small{font-family:var(--mono);margin-bottom:.6rem}.fr small{color:var(--rose)}.fb small{color:var(--teal)}
+.ff p{font-family:var(--serif);font-size:1.2rem;line-height:1.4}.fb p{font-family:var(--sans);font-size:1rem}
+
+/* fact strip */
+.strip{text-align:center;background:linear-gradient(120deg,var(--plum),#10264f)}
+#fact{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.2rem);max-width:30ch;margin:1.2rem auto 2rem;min-height:4.5em;display:flex;align-items:center;justify-content:center}
+#fact.swap{animation:swap .7s cubic-bezier(.2,.9,.2,1)}
+
+/* footer */
+footer{padding:4rem 0 2rem;border-top:1px solid var(--line);background:#060b1b}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:2.5rem}
+footer h4{font-family:var(--serif);font-size:1.15rem;margin-bottom:1rem;font-weight:500}
+footer li{list-style:none;margin:.45rem 0;color:var(--muted);font-size:.95rem}
+footer li a:hover{color:var(--gold);padding-left:6px;transition:.3s}
+footer p{color:var(--muted);font-size:.95rem}
+.nl{display:flex;margin-top:1rem;border:1px solid var(--line);border-radius:99px;padding:.3rem}
+.nl input{flex:1;background:none;border:0;color:var(--cream);padding:.5rem 1rem;font:inherit;min-width:0}
+.nl input:focus{outline:none}.nl .btn{padding:.5rem 1.2rem}
+.copy{text-align:center;color:var(--muted);font-size:.85rem;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+
+@media(max-width:900px){
+  .hero .wrap,.two,.explorer,.panel,.fg{grid-template-columns:1fr}
+  .links{position:fixed;inset:0 0 auto 0;top:58px;flex-direction:column;background:var(--ink);padding:1.5rem;gap:1.2rem;transform:translateY(-130%);transition:transform .5s;border-bottom:1px solid var(--line)}
+  .links.open{transform:none}.burger{display:block}
+  .tabs{flex-direction:row;overflow-x:auto;padding-bottom:.5rem}.tab{white-space:nowrap}.tab:hover,.tab.on{transform:none}
+  .gal{grid-template-columns:repeat(2,1fr)}section{padding:4rem 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.hero h1 span i,.hero p,.hero .cta{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<nav id="nav"><div class="wrap bar">
+  <a href="#top" class="logo"><b></b>Astrascape</a>
+  <div class="links" id="links">
+    <a href="#about">About</a><a href="#planets">Planets</a><a href="#explore">Exploration</a><a href="#missions">Missions</a><a href="#gallery">Gallery</a><a href="#myths">Myths</a>
+  </div>
+  <a href="#fact-zone" class="btn ghost" style="padding:.6rem 1.3rem">Random Fact</a>
+  <button class="burger" id="burger" aria-label="Menu">☰</button>
+</div></nav>
+
+<header class="hero" id="top">
+  <div id="stars" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <h1><span><i>Discover the</i></span><span><i>universe above</i></span><span><i>our everyday.</i></span></h1>
+      <p>A clear, curious guide to the planets, moons and missions of our solar system, with real numbers and facts you can trust.</p>
+      <div class="cta"><a href="#planets" class="btn">Explore Planets</a><a href="#missions" class="btn ghost">See Missions</a></div>
+    </div>
+    <div class="sys" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="ring r1"><i></i></div><div class="ring r2"><i></i></div><div class="ring r3"><i></i></div><div class="ring r4"><i></i></div>
+    </div>
+  </div>
+  <div class="scroll"></div>
+</header>
+
+<section class="about" id="about"><div class="wrap two">
+  <div class="poster reveal" role="img" aria-label="Illustration of a planet horizon"></div>
+  <div class="reveal">
+    <div class="tag">About Astrascape</div>
+    <h2>Our neighbourhood in numbers.</h2>
+    <p class="lead">The solar system formed from a spinning cloud of gas and dust. The Sun holds almost all of its mass, and everything else, from tiny asteroids to giant planets, circles it held by gravity.</p>
+    <div class="stats">
+      <div class="stat"><b data-count="8">0</b><span>Planets</span></div>
+      <div class="stat"><b data-count="4.6" data-dec="1">0</b><span>Billion years old</span></div>
+      <div class="stat"><b data-count="5">0</b><span>Dwarf planets</span></div>
+    </div>
+    <a href="#planets" class="btn">Meet the planets</a>
+  </div>
+</div></section>
+
+<section id="matters"><div class="wrap">
+  <div class="reveal"><div class="tag">Why it matters</div><h2>Space science shapes<br>daily life.</h2></div>
+  <div class="cards" id="why"></div>
+</div></section>
+
+<section class="planets" id="planets"><div class="wrap">
+  <div class="reveal"><div class="tag">Planet explorer</div><h2>Eight worlds,<br>one family.</h2>
+  <p class="lead">Select a planet to see its key measurements and standout facts.</p></div>
+  <div class="explorer reveal"><div class="tabs" id="tabs" role="tablist"></div><div class="panel" id="panel"></div></div>
+</div></section>
+
+<section id="explore"><div class="wrap">
+  <div class="reveal"><div class="tag">How we explore</div><h2>Learning about space,<br>step by step.</h2></div>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="missions" id="missions"><div class="wrap">
+  <div class="reveal"><div class="tag">Landmark missions</div><h2>Machines that went<br>where we cannot.</h2></div>
+  <div class="mgrid" id="mgrid"></div>
+</div></section>
+
+<section id="gallery"><div class="wrap">
+  <div class="reveal"><div class="tag">Cosmic gallery</div><h2>Worlds worth<br>a closer look.</h2><p class="lead">Hover over a tile to reveal its story.</p></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="myths" id="myths"><div class="wrap">
+  <div class="reveal"><div class="tag">Myth or fact</div><h2>Common space beliefs,<br>checked.</h2><p class="lead">Hover or tap a card to see the truth.</p></div>
+  <div class="mf" id="mf"></div>
+</div></section>
+
+<section class="strip" id="fact-zone"><div class="wrap reveal">
+  <div class="tag">Fact generator</div>
+  <div id="fact">Press the button to reveal a fact.</div>
+  <button class="btn" id="factBtn">Show me another</button>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fg">
+    <div><a href="#top" class="logo"><b></b>Astrascape</a><p style="margin-top:1rem">A student-built guide to our solar system.</p></div>
+    <div><h4>Quick links</h4><ul><li><a href="#about">About</a></li><li><a href="#planets">Planets</a></li><li><a href="#missions">Missions</a></li><li><a href="#gallery">Gallery</a></li></ul></div>
+    <div><h4>Worlds</h4><ul><li><a href="#planets">Inner planets</a></li><li><a href="#planets">Gas giants</a></li><li><a href="#planets">Ice giants</a></li><li><a href="#gallery">Moons</a></li></ul></div>
+    <div><h4>Stay curious</h4><p>Get one space fact in your inbox each week.</p>
+      <div class="nl"><input type="email" placeholder="Your email" aria-label="Email"><button class="btn">Join</button></div></div>
+  </div>
+  <div class="copy">Copyright © 2026 Astrascape. All rights reserved.</div>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+
+/* stars */
+for(let i=0;i<110;i++){const s=document.createElement('span'),z=Math.random()*2.2+.8;
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--d:${2+Math.random()*4}s;--l:${Math.random()*5}s`;$('#stars').appendChild(s)}
+$('#stars').style.cssText='position:absolute;inset:0;overflow:hidden';
+
+/* nav */
+addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>40));
+$('#burger').onclick=()=>$('#links').classList.toggle('open');
+document.querySelectorAll('.links a').forEach(a=>a.onclick=()=>$('#links').classList.remove('open'));
+
+/* data */
+const WHY=[["📡","Navigation","GPS satellites depend on orbital mechanics and precise timing, including corrections from relativity."],
+["🌦️","Weather and climate","Satellites watch storms, oceans and ice, helping forecasts and climate research."],
+["🩺","Medical technology","Space research helped advance imaging, sensors and water purification."],
+["🔭","Big questions","Studying other worlds helps us understand how Earth formed and where life might exist."]];
+WHY.forEach(w=>$('#why').appendChild(el(`<div class="why reveal"><em>${w[0]}</em><h3>${w[1]}</h3><p>${w[2]}</p></div>`)));
+
+const P=[
+{n:"Mercury",t:"Rocky planet",g:"radial-gradient(circle at 32% 30%,#d9c9b2,#7f6c5a 58%,#41362c)",c:"#b89b7c",
+ d:"The closest planet to the Sun is a cratered, airless world. With almost no atmosphere to hold heat, its temperature swings from freezing nights to scorching days.",
+ s:[["Diameter","4,879 km"],["Distance from Sun","57.9 million km"],["Rotation","58.6 Earth days"],["Year","88 Earth days"],["Moons","0"],["Temperature","-180 to 430 °C"],["Gravity","3.7 m/s²"]],
+ b:["Smallest planet in the solar system","Has a huge iron core for its size","Water ice exists in shadowed polar craters"]},
+{n:"Venus",t:"Rocky planet",g:"radial-gradient(circle at 32% 30%,#f4dca0,#c88a3c 58%,#6d4219)",c:"#d9a24e",
+ d:"Earth's size-twin is wrapped in thick carbon dioxide clouds that trap heat in a runaway greenhouse effect, making it the hottest planet.",
+ s:[["Diameter","12,104 km"],["Distance from Sun","108.2 million km"],["Rotation","243 Earth days"],["Year","225 Earth days"],["Moons","0"],["Surface temp","about 465 °C"],["Gravity","8.87 m/s²"]],
+ b:["Spins backwards compared with most planets","A day is longer than its year","Surface pressure is about 90 times Earth's"]},
+{n:"Earth",t:"Rocky planet",g:"radial-gradient(circle at 32% 30%,#8fe2ee,#1f78c1 45%,#2e8f5c 70%,#0f2f55)",c:"#3f9fd6",
+ d:"Our home is the only known world with liquid surface water and life. Its magnetic field and atmosphere shield living things from harmful solar radiation.",
+ s:[["Diameter","12,742 km"],["Distance from Sun","149.6 million km"],["Rotation","23 h 56 min"],["Year","365.25 days"],["Moons","1"],["Average temp","about 15 °C"],["Gravity","9.81 m/s²"]],
+ b:["About 71% of the surface is ocean","The Moon stabilises its axial tilt","The densest planet in the solar system"]},
+{n:"Mars",t:"Rocky planet",g:"radial-gradient(circle at 32% 30%,#f0a98a,#b9482c 58%,#4f1d12)",c:"#c4573a",
+ d:"The red planet gets its colour from iron oxide dust. Ancient river valleys and lake beds show that liquid water once flowed across its surface.",
+ s:[["Diameter","6,779 km"],["Distance from Sun","227.9 million km"],["Rotation","24 h 37 min"],["Year","687 Earth days"],["Moons","2 (Phobos, Deimos)"],["Average temp","about -63 °C"],["Gravity","3.71 m/s²"]],
+ b:["Olympus Mons is the tallest known volcano","Valles Marineris is a canyon system over 4,000 km long","Several rovers are exploring its surface"]},
+{n:"Jupiter",t:"Gas giant",g:"repeating-linear-gradient(8deg,#f1dcb8 0 14px,#c98c55 14px 28px,#fff1d6 28px 36px,#a86a3d 36px 48px)",c:"#d79a62",
+ d:"The largest planet is a ball of hydrogen and helium with powerful storms. More than twice as massive as all other planets combined.",
+ s:[["Diameter","139,820 km"],["Distance from Sun","778.5 million km"],["Rotation","9 h 56 min"],["Year","11.9 Earth years"],["Moons","95+"],["Cloud-top temp","about -110 °C"],["Gravity","24.79 m/s²"]],
+ b:["The Great Red Spot is a storm wider than Earth","Has the fastest rotation of any planet","Moon Europa may hide a subsurface ocean"]},
+{n:"Saturn",t:"Gas giant",ring:1,g:"repeating-linear-gradient(6deg,#f3e2b4 0 12px,#d2ac62 12px 24px,#fff4d0 24px 30px)",c:"#e0c070",
+ d:"Famous for its spectacular rings made mostly of water ice. Saturn is the least dense planet; in theory it would float in a giant bathtub.",
+ s:[["Diameter","116,460 km"],["Distance from Sun","1.43 billion km"],["Rotation","10 h 33 min"],["Year","29.4 Earth years"],["Moons","270+"],["Cloud-top temp","about -140 °C"],["Gravity","10.44 m/s²"]],
+ b:["Rings span about 280,000 km but are very thin","Moon Titan has a thick atmosphere and methane lakes","Moon Enceladus sprays water from its south pole"]},
+{n:"Uranus",t:"Ice giant",g:"radial-gradient(circle at 32% 30%,#e3ffff,#6fd0df 55%,#2a7f95)",c:"#6fd0df",
+ d:"A pale cyan ice giant tilted about 98 degrees, so it rolls around the Sun on its side. Methane in its atmosphere gives it the blue-green tint.",
+ s:[["Diameter","50,724 km"],["Distance from Sun","2.87 billion km"],["Rotation","17 h 14 min"],["Year","84 Earth years"],["Moons","28+"],["Coldest temp","about -224 °C"],["Gravity","8.87 m/s²"]],
+ b:["Discovered by William Herschel in 1781","Has faint, dark rings","Visited only once, by Voyager 2 in 1986"]},
+{n:"Neptune",t:"Ice giant",g:"radial-gradient(circle at 32% 30%,#a9bcff,#3452d6 55%,#14247a)",c:"#4b64e6",
+ d:"The most distant planet is a dark, cold, windy world. Its existence was predicted by mathematics before it was seen through a telescope.",
+ s:[["Diameter","49,244 km"],["Distance from Sun","4.5 billion km"],["Rotation","16 h 6 min"],["Year","164.8 Earth years"],["Moons","16+"],["Cloud-top temp","about -200 °C"],["Gravity","11.15 m/s²"]],
+ b:["Winds reach about 2,000 km/h","Discovered in 1846","Moon Triton orbits backwards and may be a captured object"]}];
+
+P.forEach((p,i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.style.setProperty('--g',p.g);
+  b.innerHTML=`<i></i>${p.n}`;b.onclick=()=>show(i);$('#tabs').appendChild(b)});
+function show(i){const p=P[i];
+  document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('on',k===i));
+  const pn=$('#panel');pn.classList.remove('swap');void pn.offsetWidth;pn.classList.add('swap');
+  pn.innerHTML=`<div class="orb ${p.ring?'ringed':''}" style="--g:${p.g};--glow:${p.c}66"></div>
+  <div><small>${p.t}</small><h3>${p.n}</h3><p>${p.d}</p>
+  <div class="sg">${p.s.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+  <ul class="checks">${p.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+show(2);
+
+const ST=[["Observe","Telescopes reveal distant worlds. Galileo's 1609 observations of Jupiter's moons changed astronomy forever.","Ground and space telescopes"],
+["Fly by","Probes pass planets at high speed, capturing images and data. Voyager 2 is the only craft to visit Uranus and Neptune.","Quick, wide-angle surveys"],
+["Orbit and land","Orbiters study a world for years, and landers touch down. Huygens landed on Titan in 2005.","Detailed local science"],
+["Bring it home","Sample-return missions let labs on Earth analyse real material, such as Apollo's 382 kg of lunar rock.","Precise lab analysis"]];
+ST.forEach(s=>$('#steps').appendChild(el(`<div class="step reveal"><h3>${s[0]}</h3><p>${s[1]}</p><ul class="checks"><li>${s[2]}</li></ul></div>`)));
+
+const M=[["Voyager 1","Launched 1977","Probe","Interstellar","linear-gradient(135deg,#1b2d63,#5a3a8a)","30%","The farthest human-made object. It entered interstellar space in 2012 and still sends data home."],
+["James Webb Space Telescope","Launched Dec 2021","Telescope","Infrared","linear-gradient(135deg,#6b3a14,#d6a84f)","70%","Orbits about 1.5 million km from Earth, studying early galaxies and exoplanet atmospheres in infrared light."],
+["Perseverance Rover","Landed Feb 2021","Rover","Mars","linear-gradient(135deg,#5a1d12,#c4573a)","50%","Explores Jezero Crater, an ancient river delta, and stores rock samples for a future return to Earth."]];
+M.forEach(m=>$('#mgrid').appendChild(el(`<article class="mission reveal"><div class="mimg" style="--g:${m[4]};--x:${m[5]}"></div>
+<div class="mbody"><div class="pills"><span>${m[2]}</span><span>${m[3]}</span></div><h3>${m[0]}</h3><small>${m[1]}</small><p>${m[6]}</p></div></article>`)));
+
+const G=[["The Sun","Holds about 99.86% of the solar system's mass.","radial-gradient(circle at 50% 50%,#fff3b0,#f2a93b 45%,#a8431c 80%)"],
+["The Moon","Light from it reaches Earth in about 1.3 seconds.","radial-gradient(circle at 40% 35%,#e8e6e0,#8d8a86 60%,#3b3a3a)"],
+["Pluto","A dwarf planet with a heart-shaped glacier called Tombaugh Regio.","radial-gradient(circle at 35% 35%,#f1dfcf,#a8826a 60%,#4a342a)"],
+["Ceres","The largest object in the asteroid belt, and a dwarf planet.","radial-gradient(circle at 35% 35%,#c9c6c0,#6b6a68 65%,#2b2b2b)"],
+["Europa","An icy moon of Jupiter with a likely hidden ocean.","radial-gradient(circle at 35% 35%,#f4efe6,#b99d7d 55%,#6b4a32)"],
+["Titan","The only moon with a dense atmosphere.","radial-gradient(circle at 35% 35%,#f6c56a,#c07a22 60%,#59300a)"],
+["Io","The most volcanically active body known.","radial-gradient(circle at 35% 35%,#fff3a0,#d6b12c 50%,#b4491c 80%)"],
+["Halley's Comet","Returns about every 76 years. Next visit: 2061.","linear-gradient(135deg,#10264f,#3fb8af 70%,#e9f6ff)"],
+["Milky Way","Home to an estimated 100 to 400 billion stars.","radial-gradient(ellipse at 50% 50%,#f2d9a1,#7a4a9a 35%,#1a1440 70%)"]];
+G.forEach(x=>$('#gal').appendChild(el(`<div class="tile reveal" style="--g:${x[2]}" tabindex="0"><div class="cap"><b>${x[0]}</b><span>${x[1]}</span></div></div>`)));
+
+const MY=[["The Sun is yellow.","It is actually white. It looks yellow or orange because Earth's atmosphere scatters blue light."],
+["Seasons depend on distance from the Sun.","Seasons come from Earth's 23.5° axial tilt. Earth is actually closest to the Sun in early January."],
+["There is no gravity in space.","Gravity on the ISS is about 90% of Earth's. Astronauts float because they are in continuous free fall."],
+["The asteroid belt is packed with rocks.","It is mostly empty. Spacecraft cross it easily because the objects are millions of km apart."],
+["Mercury is the hottest planet.","Venus is hotter, thanks to its dense greenhouse atmosphere, even though Mercury is closer to the Sun."],
+["The Great Wall is visible from space.","It is very narrow and not visible to the naked eye from orbit without special help."]];
+MY.forEach(m=>{const c=el(`<div class="flip reveal" tabindex="0"><div class="fi"><div class="ff fr"><small>Myth</small><p>${m[0]}</p></div><div class="ff fb"><small>Fact</small><p>${m[1]}</p></div></div></div>`);
+  c.onclick=()=>c.classList.toggle('on');$('#mf').appendChild(c)});
+
+const F=["A day on Venus is longer than its year.","About 1.3 million Earths could fit inside the Sun.","Footprints on the Moon can last millions of years because there is no wind.","Space is silent because sound needs a medium to travel.","Sunlight takes about 8 minutes and 20 seconds to reach Earth.","Astronauts grow slightly taller in space because their spines stretch.","Neutron stars are so dense that a teaspoon would weigh billions of tonnes.","Saturn's moon Titan has rivers and lakes of liquid methane and ethane."];
+let last=-1;$('#factBtn').onclick=()=>{let i;do{i=Math.floor(Math.random()*F.length)}while(i===last);last=i;
+  const f=$('#fact');f.classList.remove('swap');void f.offsetWidth;f.textContent=F[i];f.classList.add('swap')};
+
+/* reveal + count up */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach((r,i)=>{r.style.transitionDelay=(i%4)*90+'ms';io.observe(r)});
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);
+  const end=+e.target.dataset.count,dec=+e.target.dataset.dec||0,t0=performance.now();
+  (function tick(t){const k=Math.min((t-t0)/1800,1),v=end*(1-Math.pow(1-k,3));e.target.textContent=v.toFixed(dec);if(k<1)requestAnimationFrame(tick)})(t0)}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(n=>co.observe(n));
+</script>
+</body>
+</html>
